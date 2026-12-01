@@ -39,6 +39,7 @@ jobs:
       D1_STORAGE_ALERT: '8500000000'  # D1 hard cap is 10 GB; 2mc sits at 7.57 GB after the 10-11 loads
       D1_PROXY_URL: ${{ secrets.D1_PROXY_URL }}        # the minter queue's done count (index-only)
       D1_PROXY_SECRET: ${{ secrets.D1_PROXY_SECRET }}
+      XINDEX_KEY: ${{ secrets.XINDEX_KEY }}             # .net's /xindex/ exports need x-xindex-key since 2026-12-01
       KG_BACKFILL: ${{ vars.KG_BACKFILL }}              # 1 while the planned kg backfill runs (until 2026-11-06)
     steps:
       - uses: actions/checkout@v4
@@ -47,7 +48,7 @@ jobs:
       - id: prep
         uses: ./.github/actions/prep
         with:
-          need: CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID CLOUDFLARE_DATABASE_ID D1_PROXY_URL D1_PROXY_SECRET RESEND_API_KEY ALERT_EMAIL EMAIL_FROM
+          need: CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID CLOUDFLARE_DATABASE_ID D1_PROXY_URL D1_PROXY_SECRET RESEND_API_KEY ALERT_EMAIL EMAIL_FROM XINDEX_KEY
           deploy-key: ${{ secrets.CODE_DEPLOY_KEY }}
           code-repo: ${{ vars.CODE_REPO }}
           python: '3.12'
