@@ -29,7 +29,7 @@ jobs:
       RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
       ALERT_EMAIL: ${{ secrets.ALERT_EMAIL }}
       EMAIL_FROM: ${{ secrets.EMAIL_FROM }}
-      FRESHNESS_SOURCES: md,mb,kg,tg,mr
+      FRESHNESS_SOURCES: md,mb,kg,tg,mr,mbd,mbl,comix,mgh,mgo,wc,ks,zt  # all 13 since 2026-12-02: the 8 ext sources sync on Dell timers and went unwatched
       FRESHNESS_LIMITS: 'kg:1,tg:2,mr:5'  # kg adds ~2,000 books a day; tg and mr update slower; md and mb keep the 3-day default
       FRESHNESS_DAYS: '3'
     steps:
@@ -56,3 +56,10 @@ jobs:
         env:
           STEPS_JSON: ${{ toJSON(steps) }}
         run: python3 "$GITHUB_WORKSPACE/mail_failure.py"
+      # a stale source mails its own alert and prints "[freshness] ALERT"; a crash (D1 or proxy error) exits 1 too
+      # but mailed nothing, so 12-01 and 12-02 runs went red with every source fresh and no word why
+      - name: Mail if the check crashed
+        if: failure() && steps.check.outcome == 'failure'
+        env:
+          STEPS_JSON: ${{ toJSON(steps) }}
+        run: grep -q '\[freshness\] ALERT' "$RUNNER_TEMP/out.log" || python3 "$GITHUB_WORKSPACE/mail_failure.py"
