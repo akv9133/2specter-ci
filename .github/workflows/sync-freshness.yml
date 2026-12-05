@@ -30,7 +30,7 @@ jobs:
       ALERT_EMAIL: ${{ secrets.ALERT_EMAIL }}
       EMAIL_FROM: ${{ secrets.EMAIL_FROM }}
       FRESHNESS_SOURCES: md,mb,kg,tg,mr,mbd,mbl,comix,mgh,mgo,wc,ks,zt  # all 13 since 2026-12-02: the 8 ext sources sync on Dell timers and went unwatched
-      FRESHNESS_LIMITS: 'kg:1,tg:2,mr:5'  # kg adds ~2,000 books a day; tg and mr update slower; md and mb keep the 3-day default
+      FRESHNESS_LIMITS: 'kg:1,tg:2,mr:5,mbd:7'  # kg adds ~2,000 books a day; tg and mr update slower; mbd holds 9,363 mostly finished works no other source had (median last chapter 24 d old, 1 of MangaBuddy's 90 latest is ours; 2MC_Sync_new_series 12-05); the rest keep the 3-day default
       FRESHNESS_DAYS: '3'
     steps:
       - uses: actions/checkout@v4
