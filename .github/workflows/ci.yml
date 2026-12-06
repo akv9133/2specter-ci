@@ -56,6 +56,11 @@ jobs:
       - id: install
         working-directory: code
         run: bash "$GITHUB_WORKSPACE/quiet.sh" pnpm install --frozen-lockfile
+      # next-env.d.ts (the *.webp / *.png module types Reader.tsx's splash imports need) is generated, never committed: a
+      # build or dev run writes it, this job had neither, so tsc failed TS2307 x4 since 11-07 (12-06: 4 errors -> 0)
+      - id: typegen
+        working-directory: code
+        run: bash "$GITHUB_WORKSPACE/quiet.sh" pnpm exec next typegen
       - id: typecheck
         working-directory: code
         run: bash "$GITHUB_WORKSPACE/quiet.sh" pnpm typecheck
