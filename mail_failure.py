@@ -72,6 +72,10 @@ def main() -> int:
         return 1
     key, to, sender = (os.environ[k] for k in ("RESEND_API_KEY", "ALERT_EMAIL", "EMAIL_FROM"))
     subject, page = body()
+    # the site leads the sender and the subject so the inbox list shows it (the owner, 12-20); SITE_NAME is a secret so this
+    # public repo carries no site name in code or logs
+    site = os.environ.get("SITE_NAME") or "SITE_NAME unset"
+    sender, subject = f"{site} alerts <{sender.rsplit('<', 1)[-1].rstrip('>').strip()}>", f"[{site}] {subject}"
     req = urllib.request.Request(
         "https://api.resend.com/emails",
         data=json.dumps({"from": sender, "to": [to], "subject": subject, "html": page}).encode(),
