@@ -29,6 +29,9 @@ def body() -> tuple[str, str]:
     wf = os.environ.get("GITHUB_WORKFLOW", "?")
     run = os.environ.get("GITHUB_RUN_ID", "")
     url = f"{os.environ.get('GITHUB_SERVER_URL', 'https://github.com')}/{repo}/actions/runs/{run}"
+    if os.environ.get("RESOLVED"):
+        return (f"RESOLVED: {wf} passes again",
+                f'<p><b>{esc(wf)}</b> passes again. <a href="{esc(url)}">Open the run</a></p>')
     wf_file = os.environ.get("GITHUB_WORKFLOW_REF", "").split("@", 1)[0].rsplit("/", 1)[-1]
     try:
         steps = json.loads(os.environ.get("STEPS_JSON") or "{}")

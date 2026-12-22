@@ -48,13 +48,18 @@ jobs:
           deploy-key: ${{ secrets.CODE_DEPLOY_KEY }}
           code-repo: ${{ vars.CODE_REPO }}
       - id: prev
-        name: Did the previous run fail?
+        name: Did the previous runs fail?
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          c=$(gh run list -R "$GITHUB_REPOSITORY" --workflow reader-canary.yml --status completed -L 1 --json conclusion -q '.[0].conclusion')
-          echo "previous run: ${c:-none}"
-          echo "failed=$([ "$c" = failure ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+          # second = this run is the second miss in a row (mail); mailed = that mail already went out (stay quiet, and
+          # send RESOLVED on the next good run). A long outage used to mail on every run, 60 in a row by 12-22.
+          c=$(gh run list -R "$GITHUB_REPOSITORY" --workflow reader-canary.yml --status completed -L 2 --json conclusion -q 'map(.conclusion)|join(" ")')
+          echo "previous runs, newest first: ${c:-none}"
+          case "$c" in
+            "failure failure") echo "mailed=true" ;;
+            failure*) echo "second=true" ;;
+          esac >> "$GITHUB_OUTPUT"
       - id: selftest
         name: Prove the checker still fires
         working-directory: code
@@ -64,7 +69,12 @@ jobs:
         working-directory: code
         run: python -m sync.reader_canary
       - name: Mail on a second failure in a row
-        if: failure() && steps.prev.outputs.failed == 'true'
+        if: failure() && steps.prev.outputs.second == 'true'
         env:
           STEPS_JSON: ${{ toJSON(steps) }}
+        run: python3 "$GITHUB_WORKSPACE/mail_failure.py"
+      - name: Mail RESOLVED on the first good run
+        if: success() && steps.prev.outputs.mailed == 'true'
+        env:
+          RESOLVED: '1'
         run: python3 "$GITHUB_WORKSPACE/mail_failure.py"

@@ -47,11 +47,22 @@ jobs:
         name: Prove the check still fires
         working-directory: code
         run: bash "$GITHUB_WORKSPACE/quiet.sh" python -m pytest tests/test_freshness_check.py -q
+      # the sources already mailed as silent, so each one mails once and then RESOLVED, not on every run
+      - uses: actions/cache/restore@v4
+        with:
+          path: .freshness
+          key: freshness-${{ github.run_id }}
+          restore-keys: freshness-
       - id: check
         name: Newest chapter per source
         working-directory: code
         # mails its own alert when a synced source is stale, so a red run here is expected
-        run: bash "$GITHUB_WORKSPACE/quiet.sh" python -m sync.freshness_check
+        run: bash "$GITHUB_WORKSPACE/quiet.sh" python -m sync.freshness_check --state "$GITHUB_WORKSPACE/.freshness/state.json"
+      - if: always() && steps.check.outcome != 'skipped'
+        uses: actions/cache/save@v4
+        with:
+          path: .freshness
+          key: freshness-${{ github.run_id }}
       - name: Mail if the self-test broke
         if: failure() && steps.selftest.outcome == 'failure'
         env:
