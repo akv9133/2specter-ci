@@ -56,8 +56,10 @@ jobs:
       - id: check
         working-directory: code
         run: bash "$GITHUB_WORKSPACE/quiet.sh" python scripts/monitor/d1_usage.py
+      # the check mails its own alert ("[cf-usage] emailed") and exits 1; a second "failed at check" mail went with
+      # each one (12-23, 12-24). Mail here only when the check crashed without sending.
       - name: Mail on failure
         if: failure()
         env:
           STEPS_JSON: ${{ toJSON(steps) }}
-        run: python3 "$GITHUB_WORKSPACE/mail_failure.py"
+        run: grep -q '\[cf-usage\] emailed' "$RUNNER_TEMP/out.log" || python3 "$GITHUB_WORKSPACE/mail_failure.py"
